@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ON HYPE FIT - Checkout Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        .logo-top {
+            max-width: 200px;
+            height: auto;
+            display: block;
+            margin: 0 auto 0px auto;
+        }
+        :root {
+            --primary-green: #7dc242;
+            --dark-green: #5a8e2f;
+            --light-bg: #f4f7f6;
+            --text-dark: #333;
+            --white: #ffffff;
+            --whatsapp: #25D366;
+            --pix-blue: #32bcad;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--light-bg); color: var(--text-dark); }
+
+        header {
+            background-color: var(--white);
+            padding: 0.2rem;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .subtitle {
+    font-size: 0.9rem;
+    color: var(--dark-green);
+    font-weight: 600;
+    margin-top: -50px; 
+    display: block;
+    position: relative; 
+
+        }
+
+        .cart-top-right {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: var(--primary-green);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-nav { display: flex; justify-content: center; gap: 10px; margin: 1.5rem 0; }
+        .tab-btn { padding: 8px 20px; border: none; background: #e0e0e0; border-radius: 20px; cursor: pointer; font-weight: 600; }
+        .tab-btn.active { background-color: var(--primary-green); color: white; }
+
+        /* --- AJUSTE DE RESPONSIVIDADE (GRID) --- */
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1rem 3rem;
+            display: none;
+            /* Desktop: 3 colunas por padrão */
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 1.5rem;
+        }
+        .container.active { display: grid; }
+
+        /* Mobile: 2 colunas para telas menores que 768px */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px; /* Espaço menor no mobile para caber melhor */
+                padding: 0 0.5rem 3rem;
+            }
+            .product-info { padding: 0.8rem; }
+            .product-info h3 { font-size: 0.9rem; }
+            .price { font-size: 1rem; }
+            .cart-top-right { top: 1rem; right: 1rem; padding: 5px 10px; font-size: 0.8rem; }
+        }
+        /* -------------------------------------- */
+
+        .product-card { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .product-img { height: 160px; background: #eee; display: flex; align-items: center; justify-content: center; color: #999; }
+        .product-info { padding: 1.2rem; flex-grow: 1; }
+        .price { color: var(--primary-green); font-weight: 600; font-size: 1.2rem; display: block; margin: 10px 0; }
+
+        .btn-add { width: 100%; background: var(--primary-green); color: white; border: none; padding: 10px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+
+        /* Modais */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 2rem; border-radius: 15px; width: 95%; max-width: 500px; max-height: 90vh; overflow-y: auto; text-align: center; }
+
+        .form-group { text-align: left; margin-top: 15px; }
+        .form-group label { font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 5px; }
+        select, input { width: 100%; padding: 12px; border-radius: 6px; border: 1px solid #ccc; margin-bottom: 10px; font-size: 1rem; }
+
+        .pix-box { background: #e7f7f6; padding: 15px; border-radius: 8px; border: 1px dashed var(--pix-blue); color: #000; margin-bottom: 15px; font-size: 0.9rem; }
+        .hidden { display: none; }
+
+        .btn-choice { padding: 12px; border-radius: 8px; border: none; cursor: pointer; width: 100%; margin-top: 10px; font-weight: 600; }
+        .btn-checkout { background: var(--whatsapp); color: white; }
+        .btn-continue { background: #eee; color: #333; }
+        
+        .remove-text { color: #e74c3c; font-size: 0.75rem; text-decoration: underline; cursor: pointer; background: none; border: none; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; text-align: left; }
+        
+        .qty-input { width: 60px; padding: 5px; margin-right: 10px; border: 1px solid #ddd; border-radius: 4px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="LOGO ON HYPE FIT.png" alt="Logo ON HYPE FIT" class="logo-top">
+    <span class="subtitle">João Lisboa - Maranhão</span>
+    <div class="cart-top-right" onclick="openCart()">
+        🛒 <span id="cart-count">0</span>
+    </div>
+</header>
+
+<div class="category-nav">
+    <button class="tab-btn active" onclick="showTab('tab-individuais', this)">Individuais</button>
+    <button class="tab-btn" onclick="showTab('tab-combos', this)">Combos</button>
+</div>
+
+<!-- PRODUTOS -->
+<div id="tab-individuais" class="container active">
+    <div class="product-card">
+        <div class="product-img">SHAKE</div>
+        <div class="product-info">
+            <h3>Shake Herbalife</h3>
+            <span class="price">R$ 50,00</span>
+            <button class="btn-add" onclick="addToCart('Shake Herbalife', 50.00)">Adicionar ao Carrinho</button>
+        </div>
+    </div>
+    <div class="product-card">
+        <div class="product-img">CHÁ</div>
+        <div class="product-info">
+            <h3>Chá Thermojetics</h3>
+            <span class="price">R$ 80,00</span>
+            <button class="btn-add" onclick="addToCart('Chá Thermojetics', 80.00)">Adicionar ao Carrinho</button>
+        </div>
+    </div>
+</div>
+
+<div id="tab-combos" class="container">
+    <div class="product-card">
+        <div class="product-img">COMBO 1</div>
+        <div class="product-info">
+            <h3>Combo Seca Barriga</h3>
+            <span class="price">R$ 130,00</span>
+            <button class="btn-add" onclick="addToCart('Combo Seca Barriga', 130.00)">Adicionar ao Carrinho</button>
+        </div>
+    </div>
+</div>
+
+<!-- Os modais e scripts permanecem exatamente os mesmos para manter a funcionalidade original -->
+
+<!-- Modal Escolha -->
+<div id="choiceModal" class="modal">
+    <div class="modal-content">
+        <h2 style="color: var(--primary-green);">Adicionado!</h2>
+        <p>O que deseja fazer?</p>
+        <button class="btn-choice btn-checkout" onclick="openCart()">Finalizar Compra</button>
+        <button class="btn-choice btn-continue" onclick="closeChoice()">Continuar Comprando</button>
+    </div>
+</div>
+
+<!-- Modal Carrinho -->
+<div id="cartModal" class="modal">
+    <div class="modal-content">
+        <h3>Meu Carrinho</h3>
+        <div id="cart-items-list"></div>
+        
+        <div id="cart-footer" class="hidden">
+            <hr style="margin: 15px 0;">
+            
+            <div class="form-group">
+                <label>Seu Nome Completo:</label>
+                <input type="text" id="user-name" placeholder="Digite seu nome">
+            </div>
+
+            <div class="form-group">
+                <label>Contato para Entrega:</label>
+                <input type="text" id="user-contact" placeholder="(99) 99999-9999">
+            </div>
+
+            <div class="form-group">
+                <label>Forma de Entrega:</label>
+                <select id="delivery-method" onchange="toggleDelivery()">
+                    <option value="retirada">Retirada no Local</option>
+                    <option value="delivery">Delivery (Entrega)</option>
+                </select>
+            </div>
+
+            <div id="address-fields" class="hidden">
+                <input type="text" id="end-rua" placeholder="Rua">
+                <input type="text" id="end-número" placeholder="Número">
+                <input type="text" id="end-bairro" placeholder="Bairro">
+            </div>
+
+            <div class="form-group">
+                <label>Forma de Pagamento:</label>
+                <select id="payment-method" onchange="handlePaymentChange()">
+                    <option value="Pix">Pix</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                </select>
+            </div>
+
+            <div id="pix-info" class="pix-box">
+                <strong>Chave Pix:</strong> owsarstore23@gmail.com<br>
+                <small>Efetue o pagamento e envie o comprovante.</small>
+            </div>
+
+            <div id="credit-info" class="hidden">
+                <label>Parcelamento:</label>
+                <select id="installments" onchange="updateTotalDisplay()">
+                    <option value="1">1x à vista (Sem juros)</option>
+                    <option value="2">2x (Com juros de R$ 4,99)</option>
+                </select>
+            </div>
+
+            <div id="debit-info" class="hidden">
+                <label>O cartão tem aproximação?</label>
+                <select id="debit-contactless">
+                    <option value="Sim">Sim</option>
+                    <option value="Não">Não</option>
+                </select>
+            </div>
+
+            <div id="cash-field" class="hidden">
+                <input type="number" id="cash-change" placeholder="Troco para quanto?">
+            </div>
+
+            <p style="font-weight:bold; font-size: 1.3rem; margin-top:15px;">Total: R$ <span id="cart-total-value">0,00</span></p>
+            
+            <button class="btn-choice btn-checkout" onclick="finishOrder()">Confirmar Pedido via WhatsApp</button>
+        </div>
+        
+        <button class="btn-choice btn-continue" onclick="closeCart()">Voltar</button>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    const JURADOS_CREDITO = 4.99;
+
+    function showTab(tabId, btn) {
+        document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function addToCart(name, price) {
+        const existingItem = cart.find(item => item.name === name);
+        if(existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({ name, price, quantity: 1 });
+        }
+        updateCartCount();
+        document.getElementById('choiceModal').style.display = 'flex';
+    }
+
+    function updateCartCount() { 
+        const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        document.getElementById('cart-count').innerText = totalItems; 
+    }
+
+    function closeChoice() { document.getElementById('choiceModal').style.display = 'none'; }
+    function closeCart() { document.getElementById('cartModal').style.display = 'none'; }
+
+    function openCart() {
+        closeChoice();
+        const list = document.getElementById('cart-items-list');
+        const footer = document.getElementById('cart-footer');
+        list.innerHTML = "";
+        
+        if (cart.length === 0) {
+            list.innerHTML = "<p>Carrinho vazio.</p>";
+            footer.classList.add('hidden');
+        } else {
+            cart.forEach((item, index) => {
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.name}</strong><br>
+                            R$ ${(item.price * item.quantity).toFixed(2)}
+                        </div>
+                        <div style="display:flex; align-items:center;">
+                            <input type="number" class="qty-input" value="${item.quantity}" min="1" max="20" onchange="updateQty(${index}, this.value)">
+                            <button class="remove-text" onclick="removeItem(${index})">Remover item</button>
+                        </div>
+                    </div>`;
+            });
+            footer.classList.remove('hidden');
+            updateTotalDisplay();
+            handlePaymentChange();
+        }
+        document.getElementById('cartModal').style.display = 'flex';
+    }
+
+    function updateQty(index, value) {
+        let val = parseInt(value);
+        if(val < 1) val = 1;
+        if(val > 20) val = 20;
+        cart[index].quantity = val;
+        updateCartCount();
+        openCart();
+    }
+
+    function removeItem(index) {
+        cart.splice(index, 1);
+        updateCartCount();
+        openCart();
+    }
+
+    function updateTotalDisplay() {
+        let total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const method = document.getElementById('payment-method').value;
+        const inst = document.getElementById('installments').value;
+
+        if (method === 'Cartão de Crédito' && inst === '2') {
+            total += JURADOS_CREDITO;
+        }
+        
+        document.getElementById('cart-total-value').innerText = total.toFixed(2);
+    }
+
+    function handlePaymentChange() {
+        const method = document.getElementById('payment-method').value;
+        
+        document.getElementById('pix-info').classList.toggle('hidden', method !== 'Pix');
+        document.getElementById('credit-info').classList.toggle('hidden', method !== 'Cartão de Crédito');
+        document.getElementById('debit-info').classList.toggle('hidden', method !== 'Cartão de Débito');
+        document.getElementById('cash-field').classList.toggle('hidden', method !== 'Dinheiro');
+        
+        updateTotalDisplay();
+    }
+
+    function toggleDelivery() {
+        const isDelivery = document.getElementById('delivery-method').value === 'delivery';
+        document.getElementById('address-fields').classList.toggle('hidden', !isDelivery);
+    }
+
+    function finishOrder() {
+        const name = document.getElementById('user-name').value;
+        const contact = document.getElementById('user-contact').value;
+        
+        if(!name || !contact) { alert("Por favor, preencha seu nome e contato!"); return; }
+
+        const phone = "5599991583550";
+        const method = document.getElementById('payment-method').value;
+        const delivery = document.getElementById('delivery-method').value;
+        let total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        
+        let message = `📝 *PEDIDO - ${name.toUpperCase()}*\n`;
+        message += `📞 *CONTATO:* ${contact}\n\n`;
+        message += `*ITENS:*\n`;
+        cart.forEach(item => message += `- ${item.quantity}x ${item.name} (R$ ${(item.price * item.quantity).toFixed(2)})\n`);
+
+        if (method === 'Cartão de Crédito') {
+            const inst = document.getElementById('installments').value;
+            if(inst === '2') {
+                total += JURADOS_CREDITO;
+                message += `\n💳 *Pagamento:* Crédito 2x (Juros: R$ 4,99)`;
+            } else {
+                message += `\n💳 *Pagamento:* Crédito à vista`;
+            }
+        } else if (method === 'Cartão de Débito') {
+            const approx = document.getElementById('debit-contactless').value;
+            message += `\n💳 *Pagamento:* Débito (Aproximação: ${approx})`;
+        } else {
+            message += `\n💳 *Pagamento:* ${method}`;
+            if(method === 'Pix') message += `\n(Chave: owsarstore23@gmail.com)`;
+            if(method === 'Dinheiro') {
+                const troco = document.getElementById('cash-change').value;
+                message += troco ? ` (Troco para R$ ${troco})` : ` (Sem troco)`;
+            }
+        }
+
+        message += `\n💰 *TOTAL FINAL:* R$ ${total.toFixed(2)}`;
+        message += `\n📍 *ENTREGA:* ${delivery === 'delivery' ? 'Entrega em casa' : 'Retirada'}`;
+        
+        if (delivery === 'delivery') {
+            message += `\n🏠 *ENDEREÇO:* ${document.getElementById('end-rua').value}, ${document.getElementById('end-bairro').value}`;
+        }
+
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+    }
+</script>
+
+</body>
+</html>
